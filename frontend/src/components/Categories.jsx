@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
+import Icon from './Icon';
+import './Hints.css';
 
 const empty = { name: '', type: 'depense' };
 
@@ -39,48 +41,83 @@ export default function Categories() {
     try {
       await api.delete(`/categories/${id}`);
       load();
-    } catch {
-      setError('Suppression impossible.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Suppression impossible.');
     }
   };
 
+  const revenus = categories.filter(c => c.type === 'revenu');
+  const depenses = categories.filter(c => c.type === 'depense');
+
+  const renderRow = c => (
+    <li key={c.id} className="row-item">
+      <span className={`dot dot-${c.type}`} />
+      <span className="row-name">{c.name}</span>
+      <span className="actions">
+        <button className="icon-btn" title="Modifier" onClick={() => modifier(c)}><Icon name="edit" size={16} /></button>
+        <button className="icon-btn icon-danger" title="Supprimer" onClick={() => supprimer(c.id)}><Icon name="trash" size={16} /></button>
+      </span>
+    </li>
+  );
+
   return (
     <div>
-      <div className="card">
-        <h2>{editId ? 'Modifier la catégorie' : 'Nouvelle catégorie'}</h2>
-        {error && <p className="error">{error}</p>}
-        <form onSubmit={handleSubmit}>
-          <label>Nom</label>
-          <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} required />
-          <label>Type</label>
-          <select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}>
-            <option value="depense">Dépense</option>
-            <option value="revenu">Revenu</option>
-          </select>
-          <button className="btn" type="submit">{editId ? 'Mettre à jour' : 'Ajouter'}</button>
-          {editId && <button type="button" className="btn btn-secondary" onClick={annuler}>Annuler</button>}
-        </form>
+      <div className="page-head">
+        <div>
+          <h2 className="page-title">Catégories</h2>
+          <p className="page-sub">Organisez vos revenus et vos dépenses par catégorie.</p>
+        </div>
       </div>
 
-      <div className="card">
-        <h2>Mes catégories</h2>
-        <div className="table-wrap">
-          <table>
-            <thead><tr><th>Nom</th><th>Type</th><th>Actions</th></tr></thead>
-            <tbody>
-              {categories.map(c => (
-                <tr key={c.id}>
-                  <td>{c.name}</td>
-                  <td className={c.type}>{c.type === 'revenu' ? 'Revenu' : 'Dépense'}</td>
-                  <td className="actions">
-                    <button className="btn btn-small" onClick={() => modifier(c)}>Modifier</button>
-                    <button className="btn btn-danger btn-small" onClick={() => supprimer(c.id)}>Supprimer</button>
-                  </td>
-                </tr>
-              ))}
-              {categories.length === 0 && <tr><td colSpan="3">Aucune catégorie.</td></tr>}
-            </tbody>
-          </table>
+      <div className="split">
+        {/* ----- Formulaire ----- */}
+        <div className="card">
+          <h3><Icon name="plus" size={18} /> {editId ? 'Modifier la catégorie' : 'Nouvelle catégorie'}</h3>
+          <p className="form-intro">Une catégorie regroupe des transactions du même genre.</p>
+          {error && <p className="error">{error}</p>}
+          <form onSubmit={handleSubmit}>
+            <div className="field">
+              <label htmlFor="cat-name">Nom de la catégorie</label>
+              <input id="cat-name" value={form.name} placeholder="Ex : Alimentation, Salaire..."
+                onChange={e => setForm({ ...form, name: e.target.value })} required />
+              <small className="hint">Le nom qui apparaîtra dans vos transactions.</small>
+            </div>
+            <div className="field">
+              <label>Type de catégorie</label>
+              <div className="segmented">
+                <button type="button" className={form.type === 'depense' ? 'seg seg-depense' : 'seg'} onClick={() => setForm({ ...form, type: 'depense' })}>Dépense</button>
+                <button type="button" className={form.type === 'revenu' ? 'seg seg-revenu' : 'seg'} onClick={() => setForm({ ...form, type: 'revenu' })}>Revenu</button>
+              </div>
+              <small className="hint">Dépense = argent qui sort · Revenu = argent qui entre.</small>
+            </div>
+            <div className="form-actions">
+              <button className="btn" type="submit">{editId ? 'Mettre à jour' : 'Ajouter la catégorie'}</button>
+              {editId && <button type="button" className="btn btn-secondary" onClick={annuler}>Annuler</button>}
+            </div>
+          </form>
+        </div>
+
+        {/* ----- Liste ----- */}
+        <div className="card">
+          <h3><Icon name="grid" size={18} /> Mes catégories</h3>
+          {categories.length === 0 && (
+            <div className="empty-state">
+              <div className="empty-icon"><Icon name="grid" size={30} /></div>
+              <p className="muted">Aucune catégorie pour le moment.</p>
+            </div>
+          )}
+          {depenses.length > 0 && (
+            <>
+              <p className="list-title">Dépenses <span className="count">{depenses.length}</span></p>
+              <ul className="row-list">{depenses.map(renderRow)}</ul>
+            </>
+          )}
+          {revenus.length > 0 && (
+            <>
+              <p className="list-title">Revenus <span className="count">{revenus.length}</span></p>
+              <ul className="row-list">{revenus.map(renderRow)}</ul>
+            </>
+          )}
         </div>
       </div>
     </div>

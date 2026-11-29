@@ -1,0 +1,12 @@
+.notif-stack { display: flex; flex-direction: column; }
+.notif { display: flex; align-items: center; gap: 14px; padding: 14px 28px; font-weight: 600;
+  animation: notifSlide .45s ease; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.notif-danger { background: linear-gradient(90deg, #a3201a, #d9483b); color: #fff; }
+.notif-warning { background: linear-gradient(90deg, #f5c542, #f9d97a); color: #5a3d00; }
+.notif-icon { font-size: 1.3rem; animation: notifPulse 1.6s infinite; }
+.notif-text { flex: 1; }
+.notif-close { background: rgba(255,255,255,.25); border: none; color: inherit; width: 28px; height: 28px;
+  border-radius: 50%; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.notif-close:hover { background: rgba(255,255,255,.45); }
+@keyframes notifSlide { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes notifPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }

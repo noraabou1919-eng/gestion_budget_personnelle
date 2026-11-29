@@ -1,0 +1,7 @@
+.filters-hint { color: var(--muted); font-size: .9rem; margin: -6px 0 18px; }
+.filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 8px; }
+.filter-field label { margin: 0 0 6px; }
+.filter-field small { display: block; color: var(--muted); font-size: .78rem; margin-top: 5px; }
+.filters-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 0 4px; }
+.result-count { color: var(--muted); font-weight: 600; }
+.result-count strong { color: var(--green-900); }

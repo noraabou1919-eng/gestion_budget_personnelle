@@ -1,0 +1,5 @@
+/* Champs avec titre et explication (Catégories, Budgets) */
+.field label, .form-grid .field label { margin: 0 0 6px; }
+.field + .field { margin-top: 16px; }
+.hint { display: block; color: var(--muted); font-size: .78rem; margin-top: 5px; }
+.form-intro { color: var(--muted); font-size: .9rem; margin: -6px 0 4px; }

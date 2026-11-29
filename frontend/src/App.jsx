@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from './AuthContext';
+import { AuthProvider, useAuth } from './AuthContext';
 import Navbar from './components/Navbar';
+import NotificationBanner from './components/NotificationBanner';
 import PrivateRoute from './components/PrivateRoute';
 import Login from './components/Login';
 import Register from './components/Register';
@@ -10,11 +11,13 @@ import TransactionForm from './components/TransactionForm';
 import Categories from './components/Categories';
 import Budgets from './components/Budgets';
 
-export default function App() {
+function Shell() {
+  const { user } = useAuth();
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Navbar />
+    <div className={user ? 'app-shell' : ''}>
+      <Navbar />
+      <div className="app-main">
+        <NotificationBanner />
         <main className="container">
           <Routes>
             <Route path="/login" element={<Login />} />
@@ -28,6 +31,17 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
+        {user && <footer className="footer">Gestion Budgétaire · Projet Programmation Web Dynamique · FSA Agadir</footer>}
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Shell />
       </AuthProvider>
     </BrowserRouter>
   );
