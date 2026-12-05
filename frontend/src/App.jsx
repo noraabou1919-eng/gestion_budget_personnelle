@@ -5,7 +5,7 @@ import NotificationBanner from './components/NotificationBanner';
 import PrivateRoute from './components/PrivateRoute';
 import Login from './components/Login';
 import Register from './components/Register';
-import Dashboard from './components/Dashboard';
+import Dashboard from './components/Tableaudebord';
 import TransactionList from './components/TransactionList';
 import TransactionForm from './components/TransactionForm';
 import Categories from './components/Categories';

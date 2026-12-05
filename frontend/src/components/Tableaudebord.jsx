@@ -57,7 +57,7 @@ function CoinsIllustration() {
   );
 }
 
-export default function Dashboard() {
+export default function Tableaudebord() {
   const { user } = useAuth();
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());

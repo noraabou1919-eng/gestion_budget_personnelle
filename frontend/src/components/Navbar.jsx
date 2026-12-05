@@ -33,8 +33,8 @@ export default function Navbar() {
     <aside className="sidebar">
       <div className="sidebar-brand">
         <Logo size={56} />
-        <strong>Gestion<br />Budgétaire</strong>
-        <em>Personnelle</em>
+        <strong>Capitalis</strong>
+        <em>Gestion financière personnelle</em>
       </div>
 
       <nav className="sidebar-nav">
