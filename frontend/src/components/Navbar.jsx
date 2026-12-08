@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
-import Logo from './Logo';
+import CapitalisLogo from './CapitalisLogo';
 import Icon from './Icon';
 
 function Piggy() {
@@ -32,13 +32,11 @@ export default function Navbar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <Logo size={56} />
-        <strong>Capitalis</strong>
-        <em>Gestion financière personnelle</em>
+       <CapitalisLogo layout="stacked" onDark markSize={96} wordSize="1.9rem" tagline />
       </div>
 
       <nav className="sidebar-nav">
-        <NavLink to="/" end><Icon name="home" size={20} /><span>Dashboard</span></NavLink>
+        <NavLink to="/" end><Icon name="home" size={20} /><span>Tableau de bord</span></NavLink>
         <NavLink to="/transactions"><Icon name="repeat" size={20} /><span>Transactions</span></NavLink>
         <NavLink to="/categories"><Icon name="grid" size={20} /><span>Catégories</span></NavLink>
         <NavLink to="/budgets"><Icon name="target" size={20} /><span>Budgets</span></NavLink>

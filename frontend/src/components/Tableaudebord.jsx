@@ -68,18 +68,28 @@ export default function Tableaudebord() {
   const [view, setView] = useState('jour');
 
   // Statistiques du mois choisi + dernières transactions de ce mois
-  useEffect(() => {
-    api.get('/statistics', { params: { month, year } })
-      .then(res => { setData(res.data); setError(''); })
-      .catch(() => setError('Impossible de charger le tableau de bord.'));
-
-    const mm = String(month).padStart(2, '0');
-    const last = String(new Date(year, month, 0).getDate()).padStart(2, '0');
-    api.get('/transactions', { params: { date_from: `${year}-${mm}-01`, date_to: `${year}-${mm}-${last}` } })
-      .then(res => setTx(res.data.data.slice(0, 5)))
-      .catch(() => setTx([]));
-  }, [month, year]);
-
+ useEffect(() => {
+     api.get('/statistics', { params: { month, year } })
+       .then(res => {
+         const d = res.data;
+         setData(d);
+         setError('');
+ 
+         if (d.recent_transactions) {
+           setTx(d.recent_transactions);
+         } else {
+           const mm = String(month).padStart(2, '0');
+           const last = String(new Date(year, month, 0).getDate()).padStart(2, '0');
+           api.get('/transactions', { params: { date_from: `${year}-${mm}-01`, date_to: `${year}-${mm}-${last}` } })
+             .then(r => setTx(r.data.data.slice(0, 5)))
+             .catch(() => setTx([]));
+         }
+ 
+         if (d.alerts) setAlerts(d.alerts);
+         else api.get('/notifications').then(r => setAlerts(r.data)).catch(() => {});
+       })
+       .catch(() => setError('Impossible de charger le tableau de bord.'));
+   }, [month, year]);
   // Alertes (budgets du mois en cours)
   useEffect(() => {
     api.get('/notifications').then(res => setAlerts(res.data)).catch(() => {});
@@ -198,121 +208,121 @@ export default function Tableaudebord() {
             </div>
           </div>
 
-          {/* ----- Graphiques ----- */}
-          <div className="charts">
-            <div className="card chart-card">
-              <div className="row-between chart-head">
-                <h3><Icon name="chart" size={20} /> Revenus et dépenses du mois</h3>
-                <div className="chart-legend">
-                  <span><i className="dot dot-revenu" /> Revenus</span>
-                  <span><i className="dot dot-depense" /> Dépenses</span>
-                  <button type="button" className={view === 'jour' ? 'btn btn-small' : 'btn btn-small btn-secondary'} onClick={() => setView('jour')}>Par jour</button>
-                  <button type="button" className={view === 'semaine' ? 'btn btn-small' : 'btn btn-small btn-secondary'} onClick={() => setView('semaine')}>Par semaine</button>
-                </div>
-              </div>
-              {data.count === 0 ? (
-                <p className="muted">Aucune transaction en {MOIS[month - 1]} {year}.</p>
-              ) : (
-                <ResponsiveContainer width="100%" height={270}>
-                  <BarChart data={chartData} barGap={view === 'jour' ? 2 : 8}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6F2EA" />
-                    <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#6b8279', fontSize: 12 }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6b8279', fontSize: 12 }} />
-                    <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#F9FCF8' }}
-                      labelFormatter={l => (view === 'jour' ? `${l} ${MOIS[month - 1]}` : l)}
-                      formatter={v => `${fmt(v)} DH`} />
-                    <Bar dataKey="revenus" name="Revenus" fill="#1b5e3b" radius={[6, 6, 0, 0]} maxBarSize={view === 'jour' ? 14 : 36} />
-                    <Bar dataKey="depenses" name="Dépenses" fill="#f0907a" radius={[6, 6, 0, 0]} maxBarSize={view === 'jour' ? 14 : 36} />
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </div>
-
-            <div className="card chart-card">
-              <h3><Icon name="pie" size={20} /> Dépenses par catégorie</h3>
-              {expenses.length === 0 ? (
-                <p className="muted">Aucune dépense ce mois-ci.</p>
-              ) : (
-                <div className="donut-row">
-                  <div className="donut-wrap">
-                    <ResponsiveContainer width="100%" height={210}>
-                      <PieChart>
-                        <Pie data={expenses} dataKey="total" nameKey="name" innerRadius={58} outerRadius={92} paddingAngle={2} stroke="none">
-                          {expenses.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                        </Pie>
-                        <Tooltip contentStyle={tooltipStyle} formatter={v => `${fmt(v)} DH`} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                    <div className="donut-center">
-                      <small>Total</small>
-                      <strong>{fmt(data.total_depenses)}</strong>
-                      <small>DH</small>
-                    </div>
-                  </div>
-                  <ul className="legend-list">
-                    {expenses.map((c, i) => (
-                      <li key={c.name}>
-                        <i className="dot" style={{ background: COLORS[i % COLORS.length] }} />
-                        <span className="legend-name">{c.name}</span>
-                        <span className="legend-amount">{fmt(c.total)} DH</span>
-                        <span className="legend-pct">{c.percent}%</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* ----- Transactions + Notifications ----- */}
-          <div className="bottom-row">
-            <div className="card">
-              <div className="row-between chart-head">
-                <h3><Icon name="repeat" size={20} /> Détails des transactions</h3>
-                <Link className="pill-link" to="/transactions">Voir toutes <Icon name="arrow" size={14} /></Link>
-              </div>
-              {tx.length === 0 ? (
-                <p className="muted">Aucune transaction en {MOIS[month - 1]} {year}.</p>
-              ) : (
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr><th>Date</th><th>Description</th><th>Catégorie</th><th>Type</th><th className="num">Montant</th></tr>
-                    </thead>
-                    <tbody>
-                      {tx.map(t => (
-                        <tr key={t.id}>
-                          <td>{fmtDate(t.date)}</td>
-                          <td>{t.description || '—'}</td>
-                          <td><span className="chip">{t.category?.name}</span></td>
-                          <td><span className={`badge badge-${t.type}`}>{t.type === 'revenu' ? 'Revenu' : 'Dépense'}</span></td>
-                          <td className={`num ${t.type}`}>{t.type === 'revenu' ? '+' : '−'}{fmt(t.amount)} DH</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-
-            <div className="card notif-card">
-              <h3><Icon name="bell" size={20} /> Notifications</h3>
-              {alerts.length === 0 ? (
-                <p className="notif-ok"><Icon name="check" size={18} /> Tout va bien : aucun budget dépassé.</p>
-              ) : (
-                <ul className="notif-list">
-                  {alerts.map(a => (
-                    <li key={a.message} className={`notif-item notif-item-${a.level}`}>
-                      <Icon name="alert" size={20} />
-                      <span>{a.message}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {alerts.length > 0 && <Link className="pill-link" to="/budgets">Voir les budgets <Icon name="arrow" size={14} /></Link>}
-              <CoinsIllustration />
-            </div>
-          </div>
+         {/* ----- Graphique + Notifications (bien visibles) ----- */}
+                   <div className="charts">
+                     <div className="card chart-card">
+                       <div className="row-between chart-head">
+                         <h3><Icon name="chart" size={20} /> Revenus et dépenses du mois</h3>
+                         <div className="chart-legend">
+                           <span><i className="dot dot-revenu" /> Revenus</span>
+                           <span><i className="dot dot-depense" /> Dépenses</span>
+                           <button type="button" className={view === 'jour' ? 'btn btn-small' : 'btn btn-small btn-secondary'} onClick={() => setView('jour')}>Par jour</button>
+                           <button type="button" className={view === 'semaine' ? 'btn btn-small' : 'btn btn-small btn-secondary'} onClick={() => setView('semaine')}>Par semaine</button>
+                         </div>
+                       </div>
+                       {data.count === 0 ? (
+                         <p className="muted">Aucune transaction en {MOIS[month - 1]} {year}.</p>
+                       ) : (
+                         <ResponsiveContainer width="100%" height={270}>
+                           <BarChart data={chartData} barGap={view === 'jour' ? 2 : 8}>
+                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E6F2EA" />
+                             <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#6b8279', fontSize: 12 }} />
+                             <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6b8279', fontSize: 12 }} />
+                             <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#F9FCF8' }}
+                               labelFormatter={l => (view === 'jour' ? `${l} ${MOIS[month - 1]}` : l)}
+                               formatter={v => `${fmt(v)} DH`} />
+                             <Bar dataKey="revenus" name="Revenus" fill="#1b5e3b" radius={[6, 6, 0, 0]} maxBarSize={view === 'jour' ? 14 : 36} />
+                             <Bar dataKey="depenses" name="Dépenses" fill="#f0907a" radius={[6, 6, 0, 0]} maxBarSize={view === 'jour' ? 14 : 36} />
+                           </BarChart>
+                         </ResponsiveContainer>
+                       )}
+                     </div>
+         
+                     <div className="card chart-card notif-card" style={alerts.length > 0 ? { border: '1.5px solid #f3c9c4', background: 'linear-gradient(160deg, #fff7f6, #fde9e6)' } : undefined}>
+                       <h3><Icon name="bell" size={20} /> Notifications</h3>
+                       {alerts.length === 0 ? (
+                         <p className="notif-ok"><Icon name="check" size={18} /> Tout va bien : aucun budget dépassé.</p>
+                       ) : (
+                         <ul className="notif-list">
+                           {alerts.map(a => (
+                             <li key={a.message} className={`notif-item notif-item-${a.level}`}>
+                               <Icon name="alert" size={20} />
+                               <span>{a.message}</span>
+                             </li>
+                           ))}
+                         </ul>
+                       )}
+                       {alerts.length > 0 && <Link className="pill-link" to="/budgets">Voir les budgets <Icon name="arrow" size={14} /></Link>}
+                       <CoinsIllustration />
+                     </div>
+                   </div>
+         
+                   {/* ----- Transactions + Dépenses par catégorie ----- */}
+                   <div className="charts">
+                     <div className="card chart-card">
+                       <div className="row-between chart-head">
+                         <h3><Icon name="repeat" size={20} /> Détails des transactions</h3>
+                         <Link className="pill-link" to="/transactions">Voir toutes <Icon name="arrow" size={14} /></Link>
+                       </div>
+                       {tx.length === 0 ? (
+                         <p className="muted">Aucune transaction en {MOIS[month - 1]} {year}.</p>
+                       ) : (
+                         <div className="table-wrap">
+                           <table>
+                             <thead>
+                               <tr><th>Date</th><th>Description</th><th>Catégorie</th><th>Type</th><th className="num">Montant</th></tr>
+                             </thead>
+                             <tbody>
+                               {tx.map(t => (
+                                 <tr key={t.id}>
+                                   <td>{fmtDate(t.date)}</td>
+                                   <td>{t.description || '—'}</td>
+                                   <td><span className="chip">{t.category?.name}</span></td>
+                                   <td><span className={`badge badge-${t.type}`}>{t.type === 'revenu' ? 'Revenu' : 'Dépense'}</span></td>
+                                   <td className={`num ${t.type}`}>{t.type === 'revenu' ? '+' : '−'}{fmt(t.amount)} DH</td>
+                                 </tr>
+                               ))}
+                             </tbody>
+                           </table>
+                         </div>
+                       )}
+                     </div>
+         
+                     <div className="card chart-card">
+                       <h3><Icon name="pie" size={20} /> Dépenses par catégorie</h3>
+                       {expenses.length === 0 ? (
+                         <p className="muted">Aucune dépense ce mois-ci.</p>
+                       ) : (
+                         <div className="donut-row">
+                           <div className="donut-wrap">
+                             <ResponsiveContainer width="100%" height={210}>
+                               <PieChart>
+                                 <Pie data={expenses} dataKey="total" nameKey="name" innerRadius={58} outerRadius={92} paddingAngle={2} stroke="none">
+                                   {expenses.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                                 </Pie>
+                                 <Tooltip contentStyle={tooltipStyle} formatter={v => `${fmt(v)} DH`} />
+                               </PieChart>
+                             </ResponsiveContainer>
+                             <div className="donut-center">
+                               <small>Total</small>
+                               <strong>{fmt(data.total_depenses)}</strong>
+                               <small>DH</small>
+                             </div>
+                           </div>
+                           <ul className="legend-list">
+                             {expenses.map((c, i) => (
+                               <li key={c.name}>
+                                 <i className="dot" style={{ background: COLORS[i % COLORS.length] }} />
+                                 <span className="legend-name">{c.name}</span>
+                                 <span className="legend-amount">{fmt(c.total)} DH</span>
+                                 <span className="legend-pct">{c.percent}%</span>
+                               </li>
+                             ))}
+                           </ul>
+                         </div>
+                       )}
+                     </div>
+                   </div>
 
           {/* ----- Détails du mois ----- */}
           <div className="charts charts-even">

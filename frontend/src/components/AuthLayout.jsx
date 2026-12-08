@@ -1,4 +1,5 @@
-import { WalletLogo, WalletBadge, HeroScene, CheckIcon, EyeIcon, EyeOffIcon } from './AuthIllustrations';
+import { HeroScene, CheckIcon, EyeIcon, EyeOffIcon } from './AuthIllustrations';
+import CapitalisLogo from './CapitalisLogo';
 import './Auth.css';
 
 // Champ avec icône à gauche (email, mot de passe...)
@@ -30,11 +31,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
         {/* ----- Panneau gauche ----- */}
         <section className="login-left">
           <div className="login-brand">
-            <WalletLogo />
-            <div>
-              <h1>Gestion Budgétaire</h1>
-              <em>Personnelle</em>
-            </div>
+             <CapitalisLogo layout="inline" onDark markSize={124} wordSize="3.1rem" tagline />
           </div>
 
           <h2 className="login-tag">
@@ -53,7 +50,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
 
         {/* ----- Panneau droit ----- */}
         <section className="login-right">
-          <div className="login-badge"><WalletBadge /></div>
+          <div className="login-badge"><CapitalisLogo layout="stacked" markSize={118} wordSize="2.2rem" /></div>
           <h2 className="login-title">{title}</h2>
           <p className="login-sub">{subtitle}</p>
           <span className="login-accent" />

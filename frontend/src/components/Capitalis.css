@@ -1,0 +1,23 @@
+.cap-brand { display: flex; }
+.cap-brand-stacked { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.cap-brand-inline { flex-direction: row; align-items: center; gap: 20px; }
+.cap-text { display: flex; flex-direction: column; gap: 6px; }
+.cap-brand-stacked .cap-text { align-items: center; }
+.cap-mark { display: block; flex-shrink: 0; height: auto; }
+
+.cap-word { display: inline-block; font-family: 'Nunito', 'Poppins', 'Segoe UI', system-ui, sans-serif; font-weight: 800; letter-spacing: -.02em; line-height: 1; color: #0f5a37; white-space: nowrap; }
+.cap-word-light { color: #fff; }
+.cap-i { position: relative; display: inline-block; }
+.cap-i svg { position: absolute; width: .6em; right: -.3em; top: -.18em; pointer-events: none; }
+
+.cap-tagline { font-size: .95rem; font-style: italic; color: #2d4a3f; line-height: 1.3; }
+.cap-tagline-light { color: #cfe9d6; }
+
+/* Dans la barre latérale */
+.sidebar .cap-tagline { font-size: .82rem; max-width: 190px; }
+
+@media (max-width: 900px) {
+  .sidebar .cap-brand-stacked { flex-direction: row; gap: 10px; }
+  .sidebar .cap-mark { width: 38px; }
+  .sidebar .cap-tagline { display: none; }
+}
