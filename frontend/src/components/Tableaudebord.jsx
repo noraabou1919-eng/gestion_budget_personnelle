@@ -90,10 +90,7 @@ export default function Tableaudebord() {
        })
        .catch(() => setError('Impossible de charger le tableau de bord.'));
    }, [month, year]);
-  // Alertes (budgets du mois en cours)
-  useEffect(() => {
-    api.get('/notifications').then(res => setAlerts(res.data)).catch(() => {});
-  }, []);
+  
 
   const exportPdf = async () => {
     try {
@@ -293,11 +290,11 @@ export default function Tableaudebord() {
                        {expenses.length === 0 ? (
                          <p className="muted">Aucune dépense ce mois-ci.</p>
                        ) : (
-                         <div className="donut-row">
+                        <div className="donut-row" style={{ gridTemplateColumns: '1fr', gap: 14 }}>
                            <div className="donut-wrap">
-                             <ResponsiveContainer width="100%" height={210}>
+                             <ResponsiveContainer width="100%" height={240}>
                                <PieChart>
-                                 <Pie data={expenses} dataKey="total" nameKey="name" innerRadius={58} outerRadius={92} paddingAngle={2} stroke="none">
+                                 <Pie data={expenses} dataKey="total" nameKey="name" innerRadius={72} outerRadius={108} paddingAngle={2} stroke="none">
                                    {expenses.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                                  </Pie>
                                  <Tooltip contentStyle={tooltipStyle} formatter={v => `${fmt(v)} DH`} />
